@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>参考：《软件设计的哲学》核心概念中文版</title>
+<style>
+  :root {
+    --text: #1a1a1a;
+    --bg: #fffff8;
+    --accent: #c0392b;
+    --muted: #666;
+    --border: #e0d8c8;
+    --highlight-bg: #fdf6e3;
+    --green: #27ae60;
+    --blue: #2980b9;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Georgia", "Noto Serif SC", "Source Han Serif SC", serif;
+    color: var(--text);
+    background: var(--bg);
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+    line-height: 1.9;
+    font-size: 17px;
+  }
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    letter-spacing: -0.02em;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+  }
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: 2.5rem;
+    margin-bottom: 0.8rem;
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  p { margin-bottom: 1.1rem; }
+  blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 1.2rem;
+    margin: 1.2rem 0;
+    background: var(--highlight-bg);
+    font-style: italic;
+  }
+  blockquote cite {
+    display: block;
+    font-style: normal;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+  .concept {
+    background: var(--highlight-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 1.2rem 0;
+  }
+  .concept-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+  .concept-en {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .vs-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.2rem 0;
+  }
+  .vs-col {
+    background: var(--highlight-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+  }
+  .vs-col h4 {
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+  .vs-col.bad h4 { color: var(--accent); }
+  .vs-col.good h4 { color: var(--green); }
+  .vs-col ul {
+    font-size: 0.88rem;
+    padding-left: 1rem;
+    line-height: 1.7;
+  }
+  .key-insight {
+    background: #eaf2e3;
+    border-left: 4px solid var(--green);
+    padding: 0.8rem 1rem;
+    margin: 1.2rem 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.95rem;
+  }
+  ul, ol { padding-left: 1.4rem; margin-bottom: 1.1rem; }
+  li { margin-bottom: 0.3rem; }
+  a { color: var(--accent); }
+  .source {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  @media print {
+    body { max-width: 100%; padding: 1cm; font-size: 11pt; }
+  }
+  @media (max-width: 600px) {
+    .vs-box { grid-template-columns: 1fr; }
+    body { padding: 1.5rem 1rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>《软件设计的哲学》核心概念</h1>
+<div class="meta">
+  基于 John Ousterhout 的 <em>A Philosophy of Software Design</em> &middot; 中文精读版<br>
+  原文：<a href="https://dev.to/markadel/a-philosophy-of-software-design-summary-pk9" target="_blank">DEV Community 全书总结</a> &middot;
+  关联课程：<a href="../lessons/0001-tactical-vs-strategic-thinking.html">Lesson 01</a>
+</div>
+
+<h2>核心命题：软件的最大敌人是复杂度</h2>
+
+<blockquote>
+  "编写软件最大的限制，是我们理解自己所创建的系统的能力。"
+  <cite>— John Ousterhout</cite>
+</blockquote>
+
+<p>Ousterhout 认为，软件开发中所有的痛苦——bug 难查、功能难加、代码难懂——本质上都是<strong>复杂度</strong>造成的。整本书都在回答一个问题：<strong>怎么让软件不那么复杂？</strong></p>
+
+<h2>复杂度的三个症状</h2>
+
+<p>你不需要看代码就能判断一个系统是否复杂。看这三个信号：</p>
+
+<div class="concept">
+  <div class="concept-name">1. 变更放大 <span class="concept-en">Change Amplification</span></div>
+  改一个小功能，需要动好多个地方。比如改一个按钮颜色，要改 5 个文件。说明设计有问题——相关的东西没放在一起。
+</div>
+
+<div class="concept">
+  <div class="concept-name">2. 认知负荷 <span class="concept-en">Cognitive Load</span></div>
+  做一件事需要记住太多东西。比如调一个接口，你得同时记住 8 个参数的含义、3 个前置条件、2 个副作用。说明接口设计太复杂。
+</div>
+
+<div class="concept">
+  <div class="concept-name">3. 未知的未知 <span class="concept-en">Unknown Unknowns</span></div>
+  你不知道自己不知道什么。比如改了一行代码，结果另一个看起来完全无关的功能崩了。<strong>这是最危险的。</strong>说明系统的依赖关系隐藏得太深。
+</div>
+
+<div class="key-insight">
+  <strong>对你的意义：</strong>你之前做爬虫脚本踩的坑——不知道需要考虑状态持久化和轮询——正是"未知的未知"。你不是代码写错了，是不知道需要考虑这件事。战略思维的一大价值就是减少"未知的未知"。
+</div>
+
+<h2>战术编程 vs 战略编程</h2>
+
+<div class="vs-box">
+  <div class="vs-col bad">
+    <h4>战术编程</h4>
+    <ul>
+      <li>目标：让代码能跑</li>
+      <li>"能用就行，下个任务"</li>
+      <li>复杂度逐渐累积</li>
+      <li>重构被视为浪费时间</li>
+      <li>短期更快，长期更慢</li>
+    </ul>
+  </div>
+  <div class="vs-col good">
+    <h4>战略编程</h4>
+    <ul>
+      <li>目标：创造好的设计</li>
+      <li>"能跑且靠谱且好维护"</li>
+      <li>主动投资降低复杂度</li>
+      <li>花 10-20% 时间在设计上</li>
+      <li>短期稍慢，长期更快</li>
+    </ul>
+  </div>
+</div>
+
+<blockquote>
+  "战术编程的极端形态是'战术龙卷风'——写代码极快、产出极高，被管理层视为英雄。但后来维护他代码的人不会这么认为。"
+  <cite>— John Ousterhout</cite>
+</blockquote>
+
+<div class="key-insight">
+  <strong>关键数字：</strong>Ousterhout 建议把 10-20% 的开发时间投入到设计改进上。这不是"额外工作"，而是一种投资——很快就会通过更高的开发效率回本。
+</div>
+
+<h2>深模块 vs 浅模块</h2>
+
+<p>这是全书最重要的设计原则之一。</p>
+
+<div class="vs-box">
+  <div class="vs-col good">
+    <h4>深模块（好）</h4>
+    <ul>
+      <li>接口简单</li>
+      <li>内部实现复杂</li>
+      <li>把复杂度藏起来</li>
+      <li>使用者不需要懂内部细节</li>
+    </ul>
+  </div>
+  <div class="vs-col bad">
+    <h4>浅模块（通常不好）</h4>
+    <ul>
+      <li>接口复杂</li>
+      <li>内部实现简单</li>
+      <li>没有真正隐藏复杂度</li>
+      <li>使用者还是得懂很多细节</li>
+    </ul>
+  </div>
+</div>
+
+<p><strong>类比：</strong>一个好的遥控器只有几个按钮（简单接口），但背后控制着整台电视的复杂功能（复杂实现）。一个差的遥控器有 50 个按钮，每个按钮对应一个底层功能——你必须懂电视的内部原理才能用它。</p>
+
+<div class="key-insight">
+  <strong>对你的意义：</strong>当你评审一个技术方案时，问自己："这个系统的接口简单吗？使用者需要了解多少内部细节才能正确使用它？" 接口越简单、隐藏的细节越多，设计越好。
+</div>
+
+<h2>信息隐藏</h2>
+
+<div class="concept">
+  <div class="concept-name">信息隐藏 <span class="concept-en">Information Hiding</span></div>
+  每个模块应该把自己的设计决策封装起来，不暴露给外部。这样修改内部实现时，不影响其他模块。
+</div>
+
+<p>反面是<strong>信息泄露</strong>（Information Leakage）：一个设计决策出现在多个模块中。一旦决策变了，所有模块都得改——这就是"变更放大"的根源。</p>
+
+<h2>通用优于专用</h2>
+
+<p>Ousterhout 提出了一个反直觉的建议：<strong>通用的接口通常比专用的接口更简单。</strong></p>
+
+<p>专用接口只能处理当前这个场景，换个场景就得重写。通用接口虽然设计时多花一点时间，但适用范围更广，长期来看代码更少、更好维护。</p>
+
+<div class="key-insight">
+  <strong>对你的意义：</strong>下次用 AI 写脚本时，如果发现同一段逻辑在不同地方重复出现（比如"发请求→确认状态→失败重试"），可以让 AI 把它提取成一个通用函数。这就是从战术到战略的一步。
+</div>
+
+<h2>实用设计原则清单</h2>
+
+<h3>设计两次 <span style="color:var(--muted); font-weight:normal; font-size:0.85rem">Design it Twice</span></h3>
+<p>动手之前，至少想出两种不同的方案，比较它们的优劣，再选一个。这能显著提高设计质量，而且花不了多少时间。</p>
+
+<h3>先写注释 <span style="color:var(--muted); font-weight:normal; font-size:0.85rem">Comments First</span></h3>
+<p>在写实现代码之前，先写接口的文档说明。这迫使你在动手前想清楚这个模块"对外承诺什么"。如果你发现注释很难写清楚，说明设计本身有问题。</p>
+
+<h3>把复杂度往下拉 <span style="color:var(--muted); font-weight:normal; font-size:0.85rem">Pull Complexity Down</span></h3>
+<p>模块的开发者应该替使用者承担复杂度——宁可让内部实现更复杂，也要让接口更简单。因为模块只被开发一次，但会被使用很多次。</p>
+
+<h3>保持一致性 <span style="color:var(--muted); font-weight:normal; font-size:0.85rem">Consistency</span></h3>
+<p>在整个系统中用一致的命名、一致的模式、一致的风格。一致性能大幅降低认知负荷——开发者学一次规则，到处适用。</p>
+
+<h3>写显而易见的代码 <span style="color:var(--muted); font-weight:normal; font-size:0.85rem">Obvious Code</span></h3>
+<p>好的代码不需要读者猜测它在干什么。通过清晰的命名、合理的格式和恰当的注释，让代码的意图一目了然。</p>
+
+<h2>Ousterhout 对流行做法的挑战</h2>
+
+<p>这些观点可能与你在别处看到的建议不同：</p>
+
+<ul>
+  <li><strong>函数不是越短越好。</strong>过度拆分会创造大量"浅模块"——每个函数都很短，但你必须跳来跳去才能理解整体逻辑，反而增加了认知负荷。</li>
+  <li><strong>测试驱动开发（TDD）有副作用。</strong>TDD 鼓励你先让测试通过，这本质上是战术思维——关注"让它跑起来"而非"设计好不好"。</li>
+  <li><strong>敏捷开发可能导致战术编程。</strong>过度关注功能交付、推迟设计决策，会让复杂度快速累积。</li>
+</ul>
+
+<div class="key-insight">
+  <strong>一句话总结：</strong>好的设计很快就能回本。短期多花一点时间思考设计，长期会大幅提高开发效率和系统质量。这不是"有空再做"的事，而是"值得现在就做"的投资。
+</div>
+
+<div class="source">
+  <strong>原文来源</strong><br>
+  <a href="https://dev.to/markadel/a-philosophy-of-software-design-summary-pk9" target="_blank">A Philosophy of Software Design Summary — Mark Adel, DEV Community</a><br>
+  <a href="https://www.goodreads.com/book/show/39996759-a-philosophy-of-software-design" target="_blank">原书：A Philosophy of Software Design — John Ousterhout</a><br>
+  <a href="https://blog.pragmaticengineer.com/a-philosophy-of-software-design-review/" target="_blank">深度书评：The Pragmatic Engineer</a>
+</div>
+
+</body>
+</html>

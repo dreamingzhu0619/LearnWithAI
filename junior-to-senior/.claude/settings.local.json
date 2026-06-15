@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(start:*)",
+      "Bash(mkdir -p \"D:/dreamingzhu_main/研究生/27秋招&暑期/项目复盘/实习经历/ai初创/代码\")",
+      "Bash(mv \"D:/dreamingzhu_main/研究生/27秋招&暑期/AI能力/etui_game-main.zip\" \"D:/dreamingzhu_main/研究生/27秋招&暑期/项目复盘/实习经历/ai初创/代码/\")"
+    ]
+  }
+}

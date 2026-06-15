@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 01: 你的脚本为什么会出问题？— 从战术到战略的思维转变</title>
+<style>
+  :root {
+    --text: #1a1a1a;
+    --bg: #fffff8;
+    --accent: #c0392b;
+    --muted: #666;
+    --border: #e0d8c8;
+    --highlight-bg: #fdf6e3;
+    --code-bg: #f5f0e8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Georgia", "Noto Serif SC", "Source Han Serif SC", serif;
+    color: var(--text);
+    background: var(--bg);
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+    line-height: 1.8;
+    font-size: 17px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    letter-spacing: -0.02em;
+  }
+  .lesson-meta {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+  }
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: 2.5rem;
+    margin-bottom: 0.8rem;
+    color: var(--accent);
+  }
+  p { margin-bottom: 1.2rem; }
+  blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 0.8rem 1.2rem;
+    margin: 1.5rem 0;
+    background: var(--highlight-bg);
+    font-style: italic;
+  }
+  blockquote cite {
+    display: block;
+    font-style: normal;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+  .scenario {
+    background: var(--highlight-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .scenario-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin: 1.5rem 0;
+  }
+  .comparison-col {
+    background: var(--highlight-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+  }
+  .comparison-col h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.6rem;
+  }
+  .comparison-col.tactical h3 { color: var(--accent); }
+  .comparison-col.strategic h3 { color: #27ae60; }
+  .comparison-col ul {
+    font-size: 0.9rem;
+    padding-left: 1.2rem;
+    line-height: 1.7;
+  }
+  .quiz {
+    background: #f0f0ea;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 2rem 0;
+  }
+  .quiz-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+  .quiz-question {
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+  }
+  .quiz-options {
+    list-style: none;
+    padding: 0;
+  }
+  .quiz-options li {
+    margin-bottom: 0.5rem;
+  }
+  .quiz-options button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: white;
+    font-size: 0.95rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quiz-options button:hover {
+    background: var(--highlight-bg);
+    border-color: var(--accent);
+  }
+  .quiz-options button.correct {
+    background: #d5f5e3;
+    border-color: #27ae60;
+    font-weight: 600;
+  }
+  .quiz-options button.wrong {
+    background: #fadbd8;
+    border-color: var(--accent);
+  }
+  .quiz-options button:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+  .quiz-feedback {
+    margin-top: 0.8rem;
+    padding: 0.8rem;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-feedback { background: #d5f5e3; }
+  .quiz-feedback.wrong-feedback { background: #fadbd8; }
+  .takeaway {
+    background: #eaf2e3;
+    border-left: 4px solid #27ae60;
+    padding: 1rem 1.2rem;
+    margin: 2rem 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .takeaway strong { color: #27ae60; }
+  a { color: var(--accent); }
+  .source-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 2rem 0;
+    font-size: 0.85rem;
+  }
+  .source-box strong { display: block; margin-bottom: 0.4rem; }
+  .nav-links {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .cta {
+    background: var(--highlight-bg);
+    border: 1px dashed var(--accent);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+  }
+  @media print {
+    body { max-width: 100%; padding: 1cm; font-size: 11pt; }
+    .quiz { break-inside: avoid; }
+  }
+  @media (max-width: 600px) {
+    .comparison { grid-template-columns: 1fr; }
+    body { padding: 1.5rem 1rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Lesson 01: 你的脚本为什么会出问题？</h1>
+<div class="lesson-meta">
+  从战术编程到战略编程的思维转变 &middot; 预计阅读 8 分钟 &middot; 战略型编程能力系列
+</div>
+
+<h2>从一个真实的坑说起</h2>
+
+<div class="scenario">
+  <div class="scenario-title">场景回放</div>
+  <p style="margin-bottom:0.6rem">你写了一个自动化脚本，用来批量操作 AI 爬虫平台。平台的任务有一条状态链路：<code>searching → generating → running</code>。代码能跑，看起来也在工作。但你遇到了两个问题：</p>
+  <ul style="padding-left:1.2rem; font-size:0.95rem">
+    <li><strong>进度丢失</strong>：批量上传了一批任务，刷新页面或重新打开后，之前的进度全没了。上传到一半中断，没法断点续传</li>
+    <li><strong>状态不同步</strong>：你在脚本里点了 Generate，但手动去 AI 爬虫平台一看，发现它并没有真正进入 Generating 状态——脚本以为指令执行了，平台那边其实没动</li>
+  </ul>
+</div>
+
+<p>第二个问题尤其致命：<strong>你的脚本发出了指令，就假设对方执行了，但实际上并没有。</strong>而且脚本自己完全不知道这件事——你是靠人肉去平台看才发现的。</p>
+
+<p>这在技术上叫<strong>"fire and forget"（发了就忘）</strong>——发了一个请求，不确认对方是否收到、是否执行、是否成功。这些问题的根源不是你代码写错了，代码确实能跑。根源是你在用<strong>战术思维</strong>写代码：只关注"让它跑起来"，而没有思考"它会在哪里出问题"。</p>
+
+<p>这个区分，来自斯坦福教授 John Ousterhout 的一个核心观点。</p>
+
+<h2>两种编程思维</h2>
+
+<blockquote>
+  "战术编程的目标是让代码能运行。战略编程的目标是创造好的设计——同时也恰好能运行。"
+  <cite>— John Ousterhout, <a href="https://www.goodreads.com/book/show/39996759-a-philosophy-of-software-design" target="_blank"><em>A Philosophy of Software Design</em></a></cite>
+</blockquote>
+
+<div class="comparison">
+  <div class="comparison-col tactical">
+    <h3>战术编程思维</h3>
+    <ul>
+      <li>目标：让代码能跑</li>
+      <li>问自己：怎么最快实现这个功能？</li>
+      <li>对待问题：出了再修</li>
+      <li>时间轴：当前这一刻</li>
+    </ul>
+  </div>
+  <div class="comparison-col strategic">
+    <h3>战略编程思维</h3>
+    <ul>
+      <li>目标：让代码靠谱</li>
+      <li>问自己：这里会出什么问题？</li>
+      <li>对待问题：预防优于修复</li>
+      <li>时间轴：未来几周到几个月</li>
+    </ul>
+  </div>
+</div>
+
+<p><strong>关键洞察：</strong>当你用 AI 工具写代码时，AI 默认就是战术编程的。你给它一个任务，它给你一段能跑的代码。它不会主动问你："如果脚本中途崩了怎么办？" "如果网络请求超时了怎么办？" "如果这个任务之前已经做过了怎么办？"</p>
+
+<p>这些问题，需要<strong>你</strong>来想。这就是战略思维。</p>
+
+<h2>回到你的脚本：战略编程会怎么想？</h2>
+
+<p>同样是"批量操作 AI 爬虫平台"这个需求，一个战略编程者在动手之前会问自己三个问题：</p>
+
+<p><strong>1. 状态：我怎么知道做到哪了？</strong></p>
+<p>你批量上传了任务，进度只存在于页面的临时内存里。刷新一下就全丢了。战术思维不管这个——"反正一次跑完就行"。战略思维会想到：我需要把进度<strong>持久化</strong>下来，存到一个不会因为刷新而丢失的地方。可以简单到一个本地 JSON 文件，记录"哪些任务已经上传了"。这样即使中断了，也能从断点继续。</p>
+
+<p><strong>2. 同步：我和外部系统的信息一致吗？</strong></p>
+<p>你在脚本里点了 Generate，脚本就认为"好了，这个任务已经在 Generating 了"。但你手动去平台一看——它根本没动。这就是<strong>"fire and forget"</strong>的陷阱：发了指令就假设对方执行了。战略思维会想到：发完指令后，我需要去平台<strong>确认</strong>实际状态——这就是<strong>轮询</strong>（polling）。只有平台返回的状态和预期一致，才算真正成功。</p>
+
+<p><strong>3. 失败：出错了怎么办？</strong></p>
+<p>如果轮询发现状态不对怎么办？重试？跳过？报警？战术思维假设一切正常。战略思维假设<strong>一切都会出错</strong>，然后为每种故障设计应对方案。比如：如果 Generate 指令发出后 30 秒内平台状态没变，就自动重试一次并记录日志。</p>
+
+<div class="takeaway">
+  <strong>核心收获</strong><br>
+  战略编程不是写更多代码，而是在动手之前多问三个问题：<strong>状态</strong>（做到哪了）、<strong>同步</strong>（信息一致吗）、<strong>失败</strong>（出错怎么办）。这三个问题能帮你预防 80% 的脚本问题。
+</div>
+
+<h2>为什么这对 AI PM 很重要？</h2>
+
+<p>你可能会想："我又不写生产代码，为什么要学这个？"</p>
+
+<p>因为作为 AI PM，你需要：</p>
+<ul style="padding-left:1.2rem; margin-bottom:1.2rem">
+  <li><strong>审查方案</strong>：工程师提了一个技术方案，你能不能看出它缺少错误处理？缺少状态管理？</li>
+  <li><strong>提出正确的问题</strong>："如果这个 API 挂了怎么办？" "用户数据的一致性怎么保证？" 这些问题让工程师知道你懂。</li>
+  <li><strong>做技术选型</strong>：选 A 方案还是 B 方案，本质是在比较"哪个在未来出问题的概率更小"。</li>
+  <li><strong>面试讲项目</strong>：如果你能说出"一开始我的脚本没有做状态持久化和轮询，后来我意识到这是战术编程的局限，于是做了重构"——这就是高级别候选人的思维。</li>
+</ul>
+
+<h2>检验理解</h2>
+
+<div class="quiz" id="quiz1">
+  <div class="quiz-title">Quiz 1/3</div>
+  <div class="quiz-question">你用 AI 写了一段代码，调用某个 API 批量发送 100 封邮件。代码能跑，邮件也发出去了。但你不确定是否所有邮件都发送成功了。一个"战略编程者"的第一反应是什么？</div>
+  <ul class="quiz-options">
+    <li><button onclick="checkAnswer(this, false, 'quiz1', '这是战术思维——等问题发生了再去看。战略思维是在代码运行之前就确保能追踪结果。')">先发着，用户投诉了再排查</button></li>
+    <li><button onclick="checkAnswer(this, false, 'quiz1', '虽然测试是好习惯，但这仍然是战术思维的延伸——靠人工检查来保证质量。')">先发 10 封测试一下看看效果</button></li>
+    <li><button onclick="checkAnswer(this, true, 'quiz1', '正确。战略思维的核心是：在动手之前就想好如何追踪状态——知道每封邮件是成功还是失败，出了问题能精确定位。')">记录每封邮件的发送结果和状态</button></li>
+    <li><button onclick="checkAnswer(this, false, 'quiz1', '重试是好的容错机制，但如果你不记录哪些失败了，你根本不知道该重试谁。状态追踪是第一步。')">加一个重试机制以防万一出现失败</button></li>
+  </ul>
+  <div class="quiz-feedback" id="quiz1-feedback"></div>
+</div>
+
+<div class="quiz" id="quiz2">
+  <div class="quiz-title">Quiz 2/3</div>
+  <div class="quiz-question">John Ousterhout 描述了一种叫"战术龙卷风"（Tactical Tornado）的工程师——写代码极快，功能产出高，常被管理层视为英雄。但他认为这种人对团队有害。为什么？</div>
+  <ul class="quiz-options">
+    <li><button onclick="checkAnswer(this, false, 'quiz2', '速度不是问题。问题在于速度带来的代价——留给别人的复杂度。')">因为他们写代码的速度让同事自愧不如</button></li>
+    <li><button onclick="checkAnswer(this, true, 'quiz2', '正确。战术龙卷风追求速度，代价是把复杂度留给后来的人。短期看是英雄，长期看是灾难。这就是战术思维的极端形态。')">因为他们留下了大量难以维护的代码</button></li>
+    <li><button onclick="checkAnswer(this, false, 'quiz2', 'Ousterhout 关注的不是沟通风格，而是代码质量和系统复杂度。')">因为他们不善于和团队沟通技术方案</button></li>
+    <li><button onclick="checkAnswer(this, false, 'quiz2', '战术龙卷风恰恰不喜欢加班——他们靠速度取胜，而非靠时间。')">因为他们经常加班导致团队压力过大</button></li>
+  </ul>
+  <div class="quiz-feedback" id="quiz2-feedback"></div>
+</div>
+
+<div class="quiz" id="quiz3">
+  <div class="quiz-title">Quiz 3/3</div>
+  <div class="quiz-question">你在面试中被问到："讲一个你做过的技术项目，遇到了什么问题，怎么解决的。" 以下哪个回答更能体现战略编程思维？</div>
+  <ul class="quiz-options">
+    <li><button onclick="checkAnswer(this, false, 'quiz3', '这个回答只在描述"做了什么"，没有体现"为什么这样做"以及"学到了什么"——缺少设计层面的反思。')">我用 Python 写了一个爬虫脚本自动采集数据并存到数据库里效果很好</button></li>
+    <li><button onclick="checkAnswer(this, true, 'quiz3', '正确。这个回答展示了：(1) 遇到了具体问题 (2) 诊断出根因是设计层面的缺失 (3) 做出了架构改进。这就是战略思维的表达方式。')">一开始脚本没做状态持久化导致重复创建任务后来加了本地缓存和轮询机制</button></li>
+    <li><button onclick="checkAnswer(this, false, 'quiz3', 'AI 工具的使用是加分项，但这个回答仍然只停留在"做了什么"，没有体现设计思维和问题解决。')">我用 Claude 帮我写了一个自动化工具实现了以前需要手动做的流程非常高效</button></li>
+    <li><button onclick="checkAnswer(this, false, 'quiz3', '列技术栈是初级工程师的表达方式。面试官想听的是你的思考过程，不是你用了什么工具。')">这个项目用了 React 前端加上 Node 后端然后部署在 AWS 的 EC2 实例上面</button></li>
+  </ul>
+  <div class="quiz-feedback" id="quiz3-feedback"></div>
+</div>
+
+<h2>下一步行动</h2>
+
+<p>这节课建立了一个核心框架：<strong>动手之前问三个问题——状态、同步、失败。</strong></p>
+
+<p>下一课，我们会深入第一个问题——<strong>状态管理</strong>。你会学到：本地缓存、数据库、文件系统各自适合什么场景，以及如何用 AI 工具快速实现一个靠谱的状态管理方案。</p>
+
+<div class="source-box">
+  <strong>本课推荐主要阅读材料</strong>
+  <a href="../reference/philosophy-of-software-design-zh.html">《软件设计的哲学》核心概念 — 中文精读版</a><br>
+  <span style="color:var(--muted)">全书核心概念的中文翻译整理，含你的爬虫脚本案例的关联分析。强烈建议先读这个。</span>
+  <br><br>
+  <strong>英文原文</strong><br>
+  <a href="https://dev.to/markadel/a-philosophy-of-software-design-summary-pk9" target="_blank">A Philosophy of Software Design Summary — DEV Community</a><br>
+  <span style="color:var(--muted)">英文全书总结，适合想看原版表述的同学。</span>
+  <br><br>
+  <strong>进阶阅读</strong><br>
+  <a href="https://blog.pragmaticengineer.com/a-philosophy-of-software-design-review/" target="_blank">A Philosophy of Software Design Review — The Pragmatic Engineer</a><br>
+  <span style="color:var(--muted)">资深工程师 Gergely Orosz 的深度书评，有很多实践视角的补充。</span>
+</div>
+
+<div class="cta">
+  有任何不清楚的地方？直接问我（你的 AI 老师）。我可以用你的爬虫脚本场景来解释任何概念，也可以帮你模拟面试中如何讲述这个项目经历。
+</div>
+
+<div class="nav-links">
+  <strong>课程导航</strong><br>
+  当前：Lesson 01 — 战术 vs 战略编程思维<br>
+  下一课：Lesson 02 — 状态管理：你的程序怎么记住"做到哪了" (即将推出)<br>
+  <a href="../reference/">参考文档</a>
+</div>
+
+<script>
+function checkAnswer(btn, isCorrect, quizId, explanation) {
+  const quiz = document.getElementById(quizId);
+  const buttons = quiz.querySelectorAll('button');
+  const feedback = document.getElementById(quizId + '-feedback');
+
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b === btn) {
+      b.classList.add(isCorrect ? 'correct' : 'wrong');
+    }
+  });
+
+  // highlight correct answer if wrong was selected
+  if (!isCorrect) {
+    buttons.forEach(b => {
+      if (b.onclick && b.onclick.toString().includes('true')) {
+        // can't easily detect, so we skip
+      }
+    });
+  }
+
+  feedback.textContent = explanation;
+  feedback.className = 'quiz-feedback show ' + (isCorrect ? 'correct-feedback' : 'wrong-feedback');
+}
+</script>
+
+</body>
+</html>
